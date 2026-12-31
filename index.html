@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111b39"><title>우리집 2027</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c1531;color:#eaf2ff}body{font-family:'Courier New',monospace,system-ui,sans-serif}canvas{position:fixed;width:100%;height:100%;inset:0;image-rendering:pixelated}main{position:relative;height:100%;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(17px,3vw,44px);pointer-events:none}header{align-self:center;font-size:14px;letter-spacing:.16em;color:#aabbdc;text-shadow:2px 2px #0b1026}.diamond{color:#ffcc92}.divider{opacity:.5;margin:0 .5em}section{position:absolute;top:13%;left:50%;transform:translateX(-50%);width:min(92%,820px);text-align:center;text-shadow:3px 4px #111c3e,0 0 28px #6b9df26b}#caption{font-family:system-ui,sans-serif;font-size:clamp(14px,2vw,19px);letter-spacing:.35em;color:#d3e1f9;margin:0 0 19px}#clock{display:flex;align-items:flex-start;justify-content:center;gap:clamp(8px,2vw,25px)}#clock>div{display:flex;flex-direction:column;align-items:center;min-width:1.28em;font-size:clamp(44px,11vw,116px);font-weight:bold;line-height:1;letter-spacing:-.09em;font-variant-numeric:tabular-nums}#clock b{font-size:clamp(38px,8vw,84px);line-height:1.15;color:#a9c7ff;opacity:.8}#clock small{font-size:clamp(10px,1.4vw,15px);color:#adbedc;letter-spacing:.18em;margin-top:10px;font-weight:normal}#celebration span{font-size:clamp(19px,4vw,42px);letter-spacing:.13em;color:#ffdb96;font-weight:bold}#celebration strong{display:block;font-size:clamp(80px,20vw,195px);letter-spacing:-.08em;line-height:.95;color:#fff5d2;text-shadow:5px 5px #5d527f,0 0 30px #ffc16c}#celebration p{font-family:system-ui,sans-serif;font-size:clamp(16px,3vw,24px);color:#fff0c8;margin:10px}.controls{display:flex;gap:8px;margin-left:auto}button{font-family:system-ui,sans-serif;background:#111a32de;color:#c9ddff;border:1px solid #657da5;padding:10px 13px;cursor:pointer;box-shadow:2px 2px #080d1c;font-size:14px;touch-action:manipulation}button:hover,button:focus-visible{background:#2a4166;color:#fff;border-color:#d9eaff}button[aria-pressed=true]{color:#ffe0a1;border-color:#e0b57d}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}.last-ten #clock{color:#fff4c8}.last-ten #secs{animation:pulse 1s infinite}@keyframes pulse{0%{transform:scale(1.09)}100%{transform:scale(1)}}@media(max-width:600px){main{padding:18px 12px}header{font-size:11px}section{top:17%}.controls{margin-left:0}button{padding:9px 11px;font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+
+/* Settings: a compact overlay rather than visible toolbar buttons. */
+.settings{position:absolute;top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));pointer-events:auto;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#gear{width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #879fc16b;background:#111b3480;border-radius:9px;box-shadow:none;font-size:25px;line-height:1;color:#dee9ff}
+#gear:hover,#gear[aria-expanded=true]{background:#273d60;border-color:#a6bfe7;transform:rotate(12deg);transition:transform .18s,background .18s}
+#settingsPanel{width:190px;padding:5px;background:#101c34f5;border:1px solid #7089b0;border-radius:10px;box-shadow:0 8px 30px #070c1c80;display:flex;flex-direction:column}
+#settingsPanel button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;box-shadow:none;border-radius:6px;padding:12px 10px;line-height:1.3;white-space:nowrap}
+#settingsPanel button+button{border-top:1px solid #41557550}
+#settingsPanel button:hover,#settingsPanel button:focus-visible{background:#304769}
+.menuIcon{width:20px;text-align:center;font-size:19px;line-height:1;color:#b4d2fa}
+.menuText{flex:1;font-size:13px}
+.switch{width:26px;height:14px;border-radius:8px;background:#4a5c78;position:relative;flex:none}
+.switch:after{content:'';position:absolute;width:10px;height:10px;top:2px;left:2px;background:#a9bbd4;border-radius:50%;transition:transform .16s}
+#sound[aria-pressed=true] .switch{background:#b39865}#sound[aria-pressed=true] .switch:after{transform:translateX(12px);background:#fff4d0}
+#countdown{top:13%}
+#celebration:not([hidden]){animation:revealTitle 1.25s cubic-bezier(.15,.85,.24,1) both}
+#celebration strong{animation:yearGlow 2s ease-out both}
+#celebration span,#celebration p{animation:revealWords 1.4s ease-out both}
+@keyframes revealTitle{0%{opacity:0;transform:translateY(17px) scale(.82)}65%{opacity:1;transform:translateY(0) scale(1.035)}100%{transform:scale(1)}}
+@keyframes yearGlow{0%{text-shadow:5px 5px #745479,0 0 65px #ffdc91}100%{text-shadow:5px 5px #5d527f,0 0 28px #ffc16c}}
+@keyframes revealWords{0%,18%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+body.final-moments #caption{color:#dfcaa2}
+body.final-moments #clock small{color:#acb6cd}
+@media(max-width:600px){.settings{top:12px;right:12px}#gear{width:40px;height:40px}#countdown{top:17%}}
+@media(prefers-reduced-motion:reduce){#celebration,#celebration strong,#celebration span,#celebration p{animation:none!important}}
+
+
+/* Galmuri11 — Korean pixel typography. Local installation takes precedence over the webfont. */
+@font-face {
+  font-family: "Galmuri11";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Galmuri11"), local("Galmuri11 Regular"), url("https://cdn.jsdelivr.net/gh/fonts-archive/Galmuri11/Galmuri11-Regular.woff2") format("woff2");
+}
+#caption, #celebration p, #settingsPanel .menuText {
+  font-family: "Galmuri11", "NeoDunggeunmo", "DungGeunMo", system-ui, sans-serif;
+  font-weight: 400;
+}
+#caption { font-size: 24px; letter-spacing: .12em; }
+#celebration p { font-size: 24px; }
+#settingsPanel .menuText { font-size: 12px; }
+@media(max-width:600px){#caption,#celebration p{font-size:16px} #caption{letter-spacing:.08em}}
+/* Focus the countdown in the final 30 seconds without hiding the city entirely. */
+#sceneDim{position:fixed;inset:0;background:#030817;opacity:var(--scene-dim,0);pointer-events:none;transition:opacity .14s linear}
+#caption,#clock small{opacity:var(--ambient-ui,1);transition:opacity .14s linear}
+#gear{opacity:var(--settings-opacity,1);transition:opacity .14s linear,transform .18s,background .18s}
+#gear:hover,#gear:focus-visible,#gear[aria-expanded=true]{opacity:1}
+body.countdown-focus #clock{text-shadow:3px 4px #111c3e,0 0 28px #6b9df2ad}
+@media(prefers-reduced-motion:reduce){#sceneDim,#caption,#clock small,#gear{transition:none}}
+</style></head>
+<body>
+<canvas id="landscape" aria-hidden="true"></canvas>
+<div id="sceneDim" aria-hidden="true"></div>
+<main>
+<div class="settings">
+<button id="gear" type="button" aria-label="설정" aria-expanded="false" aria-controls="settingsPanel" title="설정">⚙</button>
+<div id="settingsPanel" hidden>
+<button id="sound" aria-pressed="false" title="종소리 켜기"><span class="menuIcon">♫</span><span class="menuText">소리 켜기</span><i class="switch"></i></button>
+<button id="test" title="10초 카운트다운 미리보기"><span class="menuIcon">✦</span><span class="menuText">미리보기</span></button>
+<button id="fullscreen" aria-label="전체 화면" title="전체 화면"><span class="menuIcon">⛶</span><span class="menuText">전체 화면</span></button>
+</div></div>
+<section id="countdown" aria-label="2027년 새해 카운트다운">
+<p id="caption">새해까지 남은 시간</p>
+<div id="clock" role="timer"><div><span id="hours">00</span><small>HOURS</small></div><b>:</b><div><span id="mins">00</span><small>MINUTES</small></div><b>:</b><div><span id="secs">00</span><small>SECONDS</small></div></div>
+<div id="celebration" hidden><span>HAPPY NEW YEAR!</span><strong>2027</strong><p>새해 복 많이 받으세요!</p></div>
+</section>
+
+</main><script>
+'use strict';
+// Scene: draw everything on a low-resolution canvas for intentional pixel art.
+const canvas=document.querySelector('#landscape'), ctx=canvas.getContext('2d');
+const W=480,H=270, target=Date.parse('2027-01-01T00:00:00+09:00');
+canvas.width=W;canvas.height=H;ctx.imageSmoothingEnabled=false;
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+const g=bg.getContext('2d');g.imageSmoothingEnabled=false;
+let seed=2027;
+function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const r=(a,b)=>a+rand()*(b-a), rect=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))};
+function poly(c,points,color){c.fillStyle=color;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
+function steppedHill(c,points,bottom,color){c.fillStyle=color;for(let x=0;x<W;x++){let i=0;while(i<points.length-2&&x>points[i+1][0])i++;let [a,b]=[points[i],points[i+1]];let y=Math.round(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]));c.fillRect(x,y,1,bottom-y)}}
+// Building lights are separate objects, so each building can turn off independently.
+let cityLights=[];
+let lightLevel=1, celebrationGlow=0;
+const hash=(x,y)=>((Math.imul(x+71,73856093)^Math.imul(y+113,19349663))>>>0)/4294967296;
+function coverLights(x,y,w,h){
+ cityLights=cityLights.filter(l=>l.x+l.w<=x||l.x>=x+w||l.y+l.h<=y||l.y>=y+h);
+}
+function light(x,y,w,h,color,threshold,initial=true){
+ cityLights.push({x:Math.floor(x),y:Math.floor(y),w,h,color,threshold,initial});
+}
+function drawBackground(){
+ const sky=['#0a102b','#111a3c','#19264b','#25385f','#364869','#4c5d7d','#65728d'];
+ for(let y=0;y<H;y++)rect(g,0,y,W,1,sky[Math.min(sky.length-1,Math.floor(y/28))]);
+ // stars and pale moon
+ for(let i=0;i<210;i++){let x=r(0,W),y=r(4,132);rect(g,x,y,rand()<.09?2:1,1,['#54698f','#788db6','#adc2df','#cad9e9'][Math.floor(rand()*4)])}
+ const moonX=395,moonY=37;
+ for(let y=-16;y<=16;y++)for(let x=-16;x<=16;x++)if(x*x+y*y<=246)rect(g,moonX+x,moonY+y,1,1,x*x+y*y>210?'#a3b6d3':'#d8e3ec');
+ for(let i=0;i<25;i++){let x=Math.round(r(-11,11)),y=Math.round(r(-10,10));if(x*x+y*y<145)rect(g,moonX+x,moonY+y,r(1,4),1,'#b2c5da')}
+ // distant layered mountain silhouettes
+ steppedHill(g,[[0,140],[27,122],[59,135],[90,111],[128,144],[164,119],[205,141],[238,130],[276,147],[326,109],[365,129],[391,116],[435,139],[480,119]],220,'#344361');
+ steppedHill(g,[[0,160],[45,141],[88,158],[137,134],[174,153],[215,146],[255,158],[310,133],[350,151],[390,140],[440,160],[480,141]],224,'#263955');
+ // distant city layers, each block hand-sized to make windows legible
+ function city(start,baseline,min,max,colors,lit,scale){
+  for(let x=start;x<W;){let w=Math.floor(r(5,15)*scale),h=Math.floor(r(min,max));let y=baseline-h;
+   coverLights(x,y,w,h);rect(g,x,y,w,h,colors[Math.floor(rand()*colors.length)]);
+   rect(g,x,y,w,1,'#8298b0');rect(g,x+w-2,y+1,2,h-1,'#1d2b48');
+   if(rand()<.3){coverLights(x+2,y-3,w-4,3);rect(g,x+2,y-3,w-4,3,'#2c3c59');rect(g,x+3,y-5,1,2,'#7389a2')}
+   for(let yy=y+4;yy<baseline-2;yy+=4)for(let xx=x+2;xx<x+w-2;xx+=3){let p=rand(),on=p<.48;let color=on?lit[Math.floor(rand()*lit.length)]:lit[Math.floor(hash(xx,yy)*lit.length)];rect(g,xx,yy,1,2,'#18253e');light(xx,yy,1,2,color,.06+.88*hash(x,y),on)}
+   x+=w+Math.floor(r(1,5));
+  }
+ }
+ city(-3,187,15,43,['#465871','#40516c','#3e4c66'],['#a6b8d3','#d6b991','#a1bdbd'],.8);
+ city(-6,212,25,69,['#253854','#2b405b','#30445d','#354863'],['#f0ca88','#d4a66d','#b9e2ea','#eed5a5'],1.2);
+ // bright city tower
+ rect(g,278,108,3,88,'#62758e');rect(g,277,126,5,70,'#445b78');rect(g,273,127,13,5,'#b6bbcf');rect(g,274,132,11,3,'#293952');light(274,132,11,3,'#f2cc8f',.12);rect(g,278,99,1,10,'#d1b8b7');rect(g,278,99,1,1,'#ee999b');rect(g,276,136,7,57,'#536987');
+ city(-4,231,14,40,['#192b48','#20334c','#263851'],['#ffc47f','#e5cda8','#9fc5e0','#c5e4f1'],1.7);
+ for(let i=0;i<150;i++){let x=r(0,W),y=r(205,233),w=rand()<.1?2:1,c=rand()<.6?'#c8a275':'#778c99';light(x,y,w,1,c,.05+.85*hash(Math.floor(x),Math.floor(y)))}
+}
+drawBackground();
+function drawLights(dt){
+ // A quiet darkening of the skyline, without dimming the foreground or sky.
+ const darkness=celebrating?0:(1-lightLevel)*.34;
+ if(darkness>0){const shade=ctx.createLinearGradient(0,108,0,235);shade.addColorStop(0,'rgba(5,10,30,0)');shade.addColorStop(.5,'rgba(5,10,30,'+darkness+')');shade.addColorStop(1,'rgba(5,10,30,'+darkness+')');ctx.fillStyle=shade;ctx.fillRect(0,108,W,130)}
+ if(celebrating){
+  celebrationGlow=Math.max(0,celebrationGlow-dt*.38);
+  const glow=ctx.createLinearGradient(0,95,0,235);glow.addColorStop(0,'rgba(255,194,109,0)');glow.addColorStop(1,'rgba(255,194,109,'+(.055+celebrationGlow*.12)+')');ctx.fillStyle=glow;ctx.fillRect(0,95,W,140);
+ }
+ for(const l of cityLights){
+  if(!celebrating&&(!l.initial||lightLevel<=l.threshold))continue;
+  rect(ctx,l.x,l.y,l.w,l.h,celebrating?(l.color==='#778c99'?'#d9e8f5':l.color):l.color);
+  if(celebrating&&celebrationGlow>.05){ctx.globalAlpha=celebrationGlow*.22;rect(ctx,l.x-1,l.y-1,l.w+2,l.h+2,'#ffdf9c');ctx.globalAlpha=1;}
+ }
+}
+// The foreground is a separate layer: put future TRPG sprites on characterLayer().
+const hill=[[0,222],[36,218],[79,229],[119,231],[157,238],[206,240],[253,237],[300,229],[352,232],[399,220],[440,217],[480,224]];
+function foreground(){
+ steppedHill(ctx,hill,H,'#17243f');
+ const snow=hill.map(([x,y])=>[x,y-3]);steppedHill(ctx,snow,249,'#8fa9c7');
+ const lower=hill.map(([x,y])=>[x,y+4]);steppedHill(ctx,lower,H,'#21334f');
+ // snow drifts, ledge shadows, scattered pixel highlights.
+ for(let x=0;x<W;x+=7){let k=(x*17)%19;rect(ctx,x,249+k%9,3+k%7,1,'#334b6a');if(k%3===0)rect(ctx,x,240+k%7,3,1,'#b9cadd')}
+ tree(27,232,46);tree(50,229,28);tree(450,232,44);tree(467,231,32);
+}
+function tree(x,y,h){rect(ctx,x-1,y-h+3,3,h,'#15233a');for(let j=0;j<4;j++){let top=y-h+j*h/5, width=5+j*3;for(let k=0;k<Math.floor(h/3);k++){let w=Math.floor(1+k*width/(h/3));rect(ctx,x-w,top+k,w*2+1,1,'#182b43');if(k===Math.floor(h/3)-2)rect(ctx,x-w,top+k,w+3,1,'#6685a1')}}}
+// Family animals — exact, unmodified PNGs extracted from the four .piskel files.
+const animalAssets=[{"name":"엄마","src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAD3UlEQVR4AayXL08cURTF36wgW9QmaEpQCGRbUxJkA5IKkqq6CgyGhGBKqCGkGAy+qq4roShCQk37BVCE8AVQdIPo9P7uzHm8mZ3ZZdOSOXPvu+++e877s29CJ/ynv2+rq/moUm39/yyAwmAUufrIA2pjJxZAAcBg8PbkJAP4iqc2v/uZq00eIFeYWIAKUBRQKD86yte+fsINxPAhxvbfffQ4PnnAA+VrIgEUB4xdW1kJACLa4csPN7yclDYgYPCY2fD+Ne+IsQJEKAspiBUgKYtW4jGhcLzP8rLeq6yIFO+xAljylLwYFkJ+dyc3+OytOAEnwkmQxuKKlf0jBUAMyFUREWe9HuECJXnRCL41Tb5iqYhWASmxyCkAMSIA7XRPs81ND/lrMAgBeCOEtC/dhlYBoeEvklofQswUy++ObcvR0SNRtxsCsD7I7fSbVzxjVyDOfnk5hPv7AjZWpLIWqj62FZGI2QPL8Jj1mRuYPcAHT1uB6Wlyh2Azq5xoTyiJfPblCqTblM6e/CcJGFxdkVs9+Rb5vr6en11ehrMPn631+PRPT4v9txVwv+xi5iAV0SiAn145JgSbfXdhITSJeLO0FNP8p8idYBFuPa2A+xbT82dvL0cEllijAJ2B/sVF0AwQob3nMAIKSAQrQTuCrQBlANLSDfnBQfxyVgRADEhc4wDiGDR7c/2REG/YCxHA3NYnznh3N8tta7LyfEQBKbHIZU+ur+NKQM7ssa1sdNh2xPuftkEizA3Z9rYf4CiAYBMkIu0bS54kjxJBmgvQ7Ak0QSI4D0A5rIT81EKqPB3oji29ciq+gliI8ocH3CGokDogZyWwirm1pdfVrTE6gBADzytfHWavRGLZ1FSoi8h2drJfW1u58pgd5J7f62EcxHFk8cehQ1FEkChiRNAOHd8hd18eHrqI54uL3oakDjqIYdO6tNvwyGAZFWIjH9zcWLR4WAE8hFBcICYQw69bYm1wARpA0uD2FuPozs0F2vYx8YvjxcyMx9MXYwXi+NinwgXEZJt19HHssnAR9i0Qeb6/nwO6UxAT0vg4vyKgf34enFBLbzeW3+kNVbhUWBm3JipNkRDZtK/uuwAdQjoRgY3EiPBA9cV5GfoJVlOCf0vse0J9UOv2pgtg34BH7MXVq/ufg9idnbXo8IMIkPaIFEucumB1ft7/Z/i9seHniT7gAnAAiYKLKLdCxbCAXCAfKxBXDSxtkSKCusSEigAFsRr87PjYPxoQKIYPyMMqjgXEU6hGnZycVgFSjaUoYAC2DsWxdTAeiJyxaU6rAJJQDihAexIwBkAMIAb1Gn8BAAD//8ovMdwAAAAGSURBVAMARYdfBbObe3AAAAAASUVORK5CYII=","sx":0,"sy":0,"w":31,"h":32},{"name":"아빠","src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABNElEQVR4AeyWy60CMQxFHYqABVRBI68LiqKL1whVDAsogqAzoyuMlQxhhASLIJ3xJ7F9sQCxsi+/uoC+gb6BvoG+gb6BvoG+gd/eQD6dMn+YZPE/TXUDt2HIab9PDMe2DKYGSnfJQzyrCljtdomCvF4bNhaWYmrIcz9CXuf4oiqAC74gNiRmOx5y1NUonc8KUKN0vRoQYwGf7WA9f4eDgc/hkwN8T5MAFWiwYmwU8X88GqTz2TzkgBpPk4A4RLEEEYNvPPqXy2hMdoqenk0CqNAAWYbjYzkvstlMadkpeno2C6CKgViQL0vOk7db83DmP9TE8JYACpbAlkrD6bVIAA0FjQUNPbrjc9FfJCA2KcUML+Vj7i0BvFPfeO4neu7Mi3gpwH+Xx8JhMBNj4vEo3a3dVdUdAAD//4W4YNsAAAAGSURBVAMAakXC7bPfGCsAAAAASUVORK5CYII=","sx":6,"sy":18,"w":22,"h":14},{"name":"나","src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABgUlEQVR4AexWwU3EMBC0qQCJEnikAmrgcyXxpBSa4M8H0QAfCuCBRAdmZ6W17PVmY3Px3SenzK3XHu+MHSvJTbjy7zBw7ECzA+n3IwkucT4rAxAW0Xj7EKU9M2YD1xDHwthAKY7OPZC+npPAq8cGPELvGBZRItw9BgYVgBEK5rWLAQib1dEJI4grYAPnHDhLnOoFQDTj/ROaCX8abACdNCGfeqsoOF34eQ00nyF8yZdlaUxkA0KWSJP4eSD5aiTBPIa2s+Wf7y+ZKo3KQLkLQhAja5EPGoQBR1zq6VgZ0IPdOYSBjQnWAvcx4Aiz6Nt3CIDBm24AmvF0igDaGpUB3GdNOCfn1W8UqAxscKcMHwbm7QCeCx03bZ6BDnFQxgzQqnCyNVCoAvGq3En6DKAg4BT671BlACtrCo0KD/IrA404ddC7PL+mKd39agyYuzAgO2q4MaC18Hgui3rfd81c+jDVfTrfNIAJMIEo8EyMcFHPNGDdhnIXMLGE5pfckme1/wAAAP//sLBlHQAAAAZJREFUAwC+mrOKec74pAAAAABJRU5ErkJggg==","sx":1,"sy":5,"w":27,"h":27},{"name":"뱀부","src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABJElEQVR4AeyWvQ3CMBCFbUqgZgYkdmAAWiTYgr1gAAagpgSJERC0hBLDF3FgOU5yEQXNWXr4fpx7z88NPffnZQLMAXPAHDAHzAFzwBwwBzo5sN6GIOCfXLjdAiA+7B8BEHeBWgDE8WAhpkY8Gd8dIKamhVqADDxfnVtMizI9nvrl/suPWsBy5j1Eq/mXnBtT2+wGbB90cSErIESLqQzkCSajQFqBOFJpKApZAfF3kJNDLjcmTyHPIXvar8ubBRRVuxkECWJi68ml7ofD8rk424asAP9a7k2eDhAS6liPCMHx4l0XcmZkBdBIATHgpnEPETHiniZWCYBUgAjNYO2ZWgF1ViIkFSG57FpyztUKoKmFiGLXfiPnGgXkXOCWOaJcDZI2PAEAAP//l/kmKgAAAAZJREFUAwD2FJTAgAmkFwAAAABJRU5ErkJggg==","sx":5,"sy":19,"w":17,"h":13}];
+const animals=animalAssets.map((a,i)=>{
+ const image=new Image();image.src=a.src;
+ return {...a,image,x:78+i*78,lane:0,dir:i%2? -1:1,face:i%2? -1:1,
+   walk:.6+i*.3,pause:i*.28,cooldown:0,speed:13+i*1.2,phase:i*.19};
+});
+const dragon=animals.find(a=>a.name==='엄마');
+const groundAnimals=animals.filter(a=>a!==dragon);
+let animalBounds={left:65,right:416,lanes:1}, wasCelebrating=false,partyAge=0;
+function setAnimalBounds(scale){
+ const visible=Math.min(W,innerWidth/scale),left=(W-visible)/2;
+ const leftEdge=Math.max(64,left+17),rightEdge=Math.min(416,W-left-17);
+ const lanes=rightEdge-leftEdge<115?3:rightEdge-leftEdge<200?2:1;
+ animalBounds={left:leftEdge,right:Math.max(leftEdge+1,rightEdge),lanes};
+ for(let i=0;i<groundAnimals.length;i++){
+  const a=groundAnimals[i],lane=i%lanes; a.lane=lane;
+  const n=Math.ceil((groundAnimals.length-lane)/lanes),slot=Math.floor(i/lanes);
+  a.x=leftEdge+(rightEdge-leftEdge)*(slot+1)/(n+1);
+ }
+ dragon.x=leftEdge+(rightEdge-leftEdge)*.22;
+}
+function hillY(x){
+ let i=0;while(i<hill.length-2&&x>hill[i+1][0])i++;
+ const [a,b]=[hill[i],hill[i+1]];
+ return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+}
+function groundY(a){return Math.min(259,hillY(a.x)+7+a.lane*6);}
+function characterLayer(t,dt){
+ const {left,right,lanes}=animalBounds;
+ if(celebrating&&!wasCelebrating){partyAge=0;for(const a of animals){a.pause=0;a.cooldown=0;}}
+ if(celebrating)partyAge+=dt;
+ wasCelebrating=celebrating;
+ const party=celebrating&&partyAge<18;
+ for(const a of groundAnimals){
+  a.cooldown=Math.max(0,a.cooldown-dt);
+  if(party)continue;
+  if(a.pause>0){a.pause-=dt;continue;}
+  a.walk-=dt;
+  if(a.walk<=0){
+    a.pause=r(.6,2.2);a.walk=r(1.2,3.5);
+    if(rand()<.42){a.dir*=-1;a.face=a.dir;}
+    continue;
+  }
+  a.x+=a.dir*a.speed*dt;
+  if(a.x<=left){a.x=left;a.dir=1;a.face=1;a.pause=r(.45,1.1);}
+  if(a.x>=right){a.x=right;a.dir=-1;a.face=-1;a.pause=r(.45,1.1);}
+ }
+ // Same-lane animals notice one another, stop, look, then leave in opposite directions.
+ if(!party){
+  for(let i=0;i<groundAnimals.length;i++)for(let j=i+1;j<groundAnimals.length;j++){
+   let a=groundAnimals[i],b=groundAnimals[j];if(a.lane!==b.lane)continue;
+   if(a.x>b.x)[a,b]=[b,a];
+   const gap=(a.w+b.w)/2+3, distance=b.x-a.x;
+   if(distance>=gap)continue;
+   const meet=(a.dir===1||b.dir===-1)&&a.cooldown<=0&&b.cooldown<=0;
+   // Resolve overlap even during cool-down; retain each character's original size.
+   const middle=(a.x+b.x)/2;
+   a.x=Math.max(left,Math.min(right-gap,middle-gap/2));
+   b.x=Math.min(right,a.x+gap);
+   if(meet){
+    a.face=1;b.face=-1;a.dir=-1;b.dir=1;
+    a.pause=b.pause=r(.9,1.8);
+    a.walk=b.walk=r(1.6,3.4);
+    a.cooldown=b.cooldown=a.pause+1.4;
+   }else if(a.pause<=0&&b.pause<=0){a.dir=-1;b.dir=1;a.face=-1;b.face=1;}
+  }
+ }
+ // Mom is a dragon: fly on a separate sky path, never collide with ground animals.
+ dragon.x+=dragon.dir*(party?35:21)*dt;
+ if(dragon.x<=left){dragon.x=left;dragon.dir=1;}
+ if(dragon.x>=right){dragon.x=right;dragon.dir=-1;}
+ const skyFloor=party?139:123;
+ const flightY=Math.round(skyFloor+Math.sin(t*(party?.0032:.0015))* (party?13:10));
+ if(dragon.image.complete&&dragon.image.naturalWidth){
+  ctx.save();ctx.translate(Math.round(dragon.x),flightY);ctx.scale(dragon.dir,1);
+  ctx.drawImage(dragon.image,dragon.sx,dragon.sy,dragon.w,dragon.h,-Math.floor(dragon.w/2),-dragon.h,dragon.w,dragon.h);
+  ctx.restore();
+ }
+ // Nearer animals render last; jump motion uses integer pixel offsets.
+ for(const a of [...groundAnimals].sort((a,b)=>groundY(a)-groundY(b))){
+  if(!a.image.complete||!a.image.naturalWidth)continue;
+  const x=Math.round(a.x),y=Math.round(groundY(a));
+  const moving=a.pause<=0;
+  const jump=party?Math.round(Math.abs(Math.sin(t*.007+a.phase))*7):
+   moving?Math.round(Math.abs(Math.sin(t*.006+a.phase))*3):0;
+  // Soft pixel shadow stays on the snowy path during the hop.
+  ctx.globalAlpha=.45;rect(ctx,x-Math.floor(a.w*.35),y-1,Math.max(5,Math.floor(a.w*.7)),2,'#15223d');ctx.globalAlpha=1;
+  ctx.save();ctx.translate(x,y-jump);ctx.scale(party?a.face:(a.pause>0?a.face:(a.face=a.dir)),1);
+  ctx.drawImage(a.image,a.sx,a.sy,a.w,a.h,-Math.floor(a.w/2),-a.h,a.w,a.h);
+  ctx.restore();
+ }
+}
+
+const snowflakes=Array.from({length:165},()=>({x:r(0,W),y:r(0,H),v:r(5,19),d:r(-5,4),s:rand()<.14?2:1,a:r(.25,.85)}));
+const particles=[], rockets=[];let nextRocket=0,celebrating=false;
+const palettes=[['#fff0c5','#ffd180','#f2a65e'],['#e3f6ff','#9bd9ff','#659cfb'],['#ffd9ef','#ef9cd4','#b686df'],['#dbfff0','#8de0d8','#5cbfae']];
+function launch(){let x=r(35,W-35);rockets.push({x:x+ r(-14,14),y:220,tx:x,ty:r(34,132),p:0,col:palettes[Math.floor(rand()*palettes.length)],speed:r(.8,1.5)})}
+function explode(x,y,colors){let count=Math.round(r(55,92)),speed=r(23,48);for(let i=0;i<count;i++){let a=i/count*Math.PI*2+r(-.05,.05),v=r(.55,1.12)*speed;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:r(1.35,2.5),age:0,col:colors[i%colors.length],s:i%11===0?2:1})}}
+let prev=performance.now();function animate(t){let dt=Math.min(.05,(t-prev)/1000);prev=t;ctx.drawImage(bg,0,0);drawLights(dt);
+ if(celebrating&&t>nextRocket){launch();if(rand()<.6)launch();nextRocket=t+r(300,780)}
+ for(let i=rockets.length-1;i>=0;i--){let a=rockets[i];a.p+=dt*a.speed;let p=Math.min(1,a.p),y=220+(a.ty-220)*(1-(1-p)**1.4),x=a.x+(a.tx-a.x)*p;for(let j=0;j<6;j++)rect(ctx,x,y+j*2,1,1,j<2?'#fff3c4':'#d7a16a');if(p>=1){explode(a.tx,a.ty,a.col);rockets.splice(i,1)}}
+ for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=15*dt;p.vx*=Math.pow(.72,dt);if(p.age>=p.life){particles.splice(i,1);continue}ctx.globalAlpha=Math.min(1,(p.life-p.age)*1.3);rect(ctx,p.x,p.y,p.s,p.s,p.col);if(p.age<.85){ctx.globalAlpha*=.35;rect(ctx,p.x-p.vx*.05,p.y-p.vy*.05,1,1,p.col)}}
+ ctx.globalAlpha=1;foreground();characterLayer(t,dt);
+ for(const s of snowflakes){s.y+=s.v*dt;s.x+=s.d*dt+Math.sin(t*.001+s.y)*dt*2;if(s.y>H){s.y=-2;s.x=r(0,W)}if(s.x<0)s.x=W;if(s.x>W)s.x=0;ctx.globalAlpha=s.a;rect(ctx,s.x,s.y,s.s,s.s,'#e7f0ff')}ctx.globalAlpha=1;requestAnimationFrame(animate)}
+requestAnimationFrame(animate);
+function resize(){let scale=Math.max(innerWidth/W,innerHeight/H);canvas.style.width=W*scale+'px';canvas.style.height=H*scale+'px';canvas.style.left=(innerWidth-W*scale)/2+'px';canvas.style.top=Math.min(0,innerHeight-H*scale)+'px';setAnimalBounds(scale)}
+addEventListener('resize',resize);resize();
+// Synthesized bell effect (not a recording). Browsers require an initial user gesture.
+const sound=document.querySelector('#sound');let ac=null,soundOn=false,bellTimer=null,bellCount=0;const activeBells=new Set();
+function stopBells(){clearInterval(bellTimer);bellTimer=null;for(const o of activeBells){try{o.stop()}catch{}}activeBells.clear()}
+function ring(){if(!celebrating||!soundOn||!ac)return;let now=ac.currentTime;const freqs=[97,197,269,408,553,720,1010];freqs.forEach((f,i)=>{let o=ac.createOscillator(),gain=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime([.13,.09,.045,.035,.02,.01,.007][i],now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+Math.max(2,8-i*.7));o.connect(gain).connect(ac.destination);activeBells.add(o);o.onended=()=>activeBells.delete(o);o.start(now);o.stop(now+8.1)})}
+function beginBells(n){stopBells();if(!celebrating||!soundOn)return;bellCount=0;ring();bellCount=1;if(n>1)bellTimer=setInterval(()=>{if(!celebrating||bellCount>=n){clearInterval(bellTimer);bellTimer=null;return}ring();bellCount++},3600)}
+sound.onclick=async()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')await ac.resume();soundOn=!soundOn;sound.setAttribute('aria-pressed',String(soundOn));sound.querySelector('.menuText').textContent=soundOn?'소리 끄기':'소리 켜기';if(soundOn){if(celebrating)beginBells(testTarget?3:33)}else{stopBells();await ac.suspend()}};
+const clock=document.querySelector('#clock'),caption=document.querySelector('#caption'),celebration=document.querySelector('#celebration'),test=document.querySelector('#test');
+let testTarget=null,testEnd=0,testStartedBeforeMidnight=false,lastMode='';
+function stopTest(){testTarget=null;testEnd=0;testStartedBeforeMidnight=false;lastMode='';celebrating=false;particles.length=rockets.length=0;stopBells();test.querySelector('.menuText').textContent='미리보기';tick()}
+function tick(){const now=Date.now();if(testTarget&&testStartedBeforeMidnight&&now>=target){stopTest();return}if(testTarget&&now>=testEnd){stopTest();return}const end=testTarget||target,ms=end-now,sec=Math.max(0,Math.ceil(ms/1000)),done=ms<=0,mode=done?(testTarget?'test-celebration':'newyear'):'waiting';
+ lightLevel=done?1:Math.max(0,Math.min(1,ms/(testTarget?10000:60000)));
+ // Real countdown: fade the scene over 30s; preview compresses the same effect into 10s.
+ const focusProgress=done?0:Math.max(0,Math.min(1,1-ms/(testTarget?10000:30000)));
+ const focusEase=focusProgress*focusProgress*(3-2*focusProgress);
+ const sceneDim=.72*focusEase;
+ document.body.style.setProperty('--scene-dim',sceneDim.toFixed(3));
+ document.body.style.setProperty('--ambient-ui',(1-.65*focusEase).toFixed(3));
+ document.body.style.setProperty('--settings-opacity',(1-.4*focusEase).toFixed(3));
+ document.body.classList.toggle('countdown-focus',focusProgress>0);
+ document.body.classList.toggle('final-moments',!done&&lightLevel<1);
+ if(mode!==lastMode){lastMode=mode;celebrating=done;clock.hidden=done;caption.hidden=done;celebration.hidden=!done;
+  if(done){celebrationGlow=1;explode(75,65,palettes[0]);explode(400,84,palettes[1]);explode(130,120,palettes[2]);explode(350,43,palettes[3]);for(let i=0;i<5;i++)launch();if(soundOn)beginBells(testTarget?3:33)}
+ }
+ document.body.classList.toggle('last-ten',sec<=10&&!done);document.getElementById('hours').textContent=String(Math.floor(sec/3600)).padStart(2,'0');document.getElementById('mins').textContent=String(Math.floor(sec/60)%60).padStart(2,'0');document.getElementById('secs').textContent=String(sec%60).padStart(2,'0');
+}
+test.onclick=()=>{if(testTarget){stopTest();return}testStartedBeforeMidnight=Date.now()<target;testTarget=Date.now()+10000;particles.length=rockets.length=0;stopBells();testEnd=testTarget+12000;lastMode='';test.querySelector('.menuText').textContent='미리보기 종료';closeSettings();tick()};
+document.querySelector('#fullscreen').onclick=async()=>{closeSettings();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(error){console.warn('Fullscreen is unavailable.',error)}};
+const gear=document.querySelector('#gear'),panel=document.querySelector('#settingsPanel');
+function closeSettings(){panel.hidden=true;gear.setAttribute('aria-expanded','false')}
+gear.onclick=()=>{panel.hidden=!panel.hidden;gear.setAttribute('aria-expanded',String(!panel.hidden))};
+document.addEventListener('click',e=>{if(!e.target.closest('.settings'))closeSettings()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){closeSettings();gear.focus()}});
+document.addEventListener('fullscreenchange',()=>{document.querySelector('#fullscreen .menuText').textContent=document.fullscreenElement?'전체 화면 종료':'전체 화면'});
+document.addEventListener('visibilitychange',tick);tick();setInterval(tick,100);
+
+</script></body></html>
